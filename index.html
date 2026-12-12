@@ -59,6 +59,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .cal-dia.marcado-incapacidad{background:#ffc98a;border-color:#e07b24}
 .cal-dia.marcado-incapacidad-arl{background:#f6a8a8;border-color:#d63a3a}
 .cal-dia.marcado-noche{background:#2f4a8a;border-color:#1d2f57;color:#fff}
+.cal-dia.marcado-suspendido{background:#e3d3f7;border-color:#7b3fd4;color:#3d1a73}
+.cal-dia.marcado-no-remunerado{background:#d9dee3;border-color:#5b6b7a;color:#26313b}
 .rapido-botones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 @media(max-width:640px){.rapido-botones{grid-template-columns:repeat(2,1fr)}}
 .rapido-btn{padding:14px 8px;border:2px solid var(--borde);border-radius:12px;background:#fff;font-size:15px;font-weight:700;cursor:pointer;color:#12211a}
@@ -68,6 +70,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .rapido-btn[data-modo-rapido="incapacidad_general"].activo{background:#ffc98a}
 .rapido-btn[data-modo-rapido="incapacidad_arl"].activo{background:#f6a8a8}
 .rapido-btn[data-modo-rapido="borrar"].activo{background:#f2b8b2}
+.rapido-btn[data-ci-modo="suspendido"].activo{background:#e3d3f7;border-color:#7b3fd4}
+.rapido-btn[data-ci-modo="no_remunerado"].activo{background:#d9dee3;border-color:#5b6b7a}
 .ci-pregunta{font-size:19px;font-weight:800;color:var(--verde);margin:18px 0 8px}
 .ci-botones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ci-boton{padding:18px 10px;border:2px solid var(--borde);border-radius:14px;background:#fff;font-size:18px;font-weight:800;cursor:pointer;color:#12211a}
@@ -393,6 +397,8 @@ html.tema-claro .tarjeta a{color:#2563EB}
       <button type="button" class="rapido-btn" data-ci-modo="descanso">😴 Descanso</button>
       <button type="button" class="rapido-btn" data-ci-modo="incapacidad_general">🏥 Incapacidad (enfermedad)</button>
       <button type="button" class="rapido-btn" data-ci-modo="incapacidad_arl">🚑 Incapacidad ARL (accidente de trabajo)</button>
+      <button type="button" class="rapido-btn" data-ci-modo="suspendido">⛔ Suspendido</button>
+      <button type="button" class="rapido-btn" data-ci-modo="no_remunerado">🚫 Día no remunerado</button>
       <button type="button" class="rapido-btn" data-ci-modo="festivo">🎉 Festivo (marcar / quitar)</button>
       <button type="button" class="rapido-btn" data-ci-modo="borrar">🗑️ Borrar día</button>
     </div>
@@ -406,7 +412,7 @@ html.tema-claro .tarjeta a{color:#2563EB}
     <div id="ci-modo-estado" class="okcaja">Marca actual: <strong>Trabajé de DÍA</strong>. Toca los días del calendario.</div>
     <div class="cal-cab"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
     <div class="cal-grid" id="ci-grid"></div>
-    <p class="peq">Verde: trabajaste de día · Azul oscuro: trabajaste de noche · Celeste: descanso · Naranja: incapacidad general · Rojo: incapacidad ARL. Fondo amarillo: domingo · Fondo rosado: festivo. Tus marcas quedan <strong>guardadas en este celular</strong>. Con el botón <strong>🎉 Festivo</strong> marcas o quitas los festivos de cualquier año tocando el día: sirve para ajustar los festivos de cualquier año.</p>
+    <p class="peq">Verde: trabajaste de día · Azul oscuro: trabajaste de noche · Celeste: descanso · Naranja: incapacidad general · Rojo: incapacidad ARL · Morado: suspendido · Gris: día no remunerado (licencia sin sueldo). Fondo amarillo: domingo · Fondo rosado: festivo. Tus marcas quedan <strong>guardadas en este celular</strong>. Con el botón <strong>🎉 Festivo</strong> marcas o quitas los festivos de cualquier año tocando el día: sirve para ajustar los festivos de cualquier año.</p>
     <div id="ci-aviso"></div>
     <div class="ci-resultado">
       <div>💰 LO QUE TE DEBE LLEGAR</div>
@@ -416,7 +422,7 @@ html.tema-claro .tarjeta a{color:#2563EB}
     <button type="button" class="accion" id="btn-reporte">📊 Descargar el reporte en Excel (el porqué de este sueldo)</button>
     <p class="peq">El reporte explica la cuenta completa: días, horas, recargos con sus porcentajes, auxilio y descuentos, día por día. Sirve de <strong>sustento si tienes que reclamar</strong> tu pago.</p>
     <details id="ci-detalle-wrap"><summary>Ver aquí el detalle día por día (el sustento de la cuenta)</summary><div id="ci-detalle-dias" style="font-size:13.5px;line-height:1.6;margin-top:8px"></div></details>
-    <p class="peq" style="margin-top:12px"><strong>¿Cómo lo calcula por dentro?</strong> Tu sueldo sale de los días que marcaste como trabajados + descansos. Las horas se revisan una por una con el reloj: lo de noche lleva su recargo, lo de domingo o festivo el suyo, y cuando en una semana (lunes a domingo) pasas la jornada máxima legal de esa fecha, las horas que sobran se pagan como <strong>extras</strong>. La incapacidad por enfermedad se paga en parte (con piso del salario mínimo diario) y la de ARL al 100%. Al final descuenta <strong>salud (EPS) y pensión</strong>. Si un mes todavía no tiene los valores oficiales cargados, te avisa y no inventa nada.</p>
+    <p class="peq" style="margin-top:12px"><strong>¿Cómo lo calcula por dentro?</strong> Tu sueldo sale de los días que marcaste como trabajados + descansos. Las horas se revisan una por una con el reloj: lo de noche lleva su recargo, lo de domingo o festivo el suyo, y cuando en una semana (lunes a domingo) pasas la jornada máxima legal de esa fecha, las horas que sobran se pagan como <strong>extras</strong>. La incapacidad por enfermedad se paga en parte (con piso del salario mínimo diario) y la de ARL al 100%. <strong>Suspendido y día no remunerado:</strong> esos días <strong>no se pagan</strong> (ni sueldo ni auxilio de transporte, porque el auxilio es solo por días trabajados) y <strong>no cuentan</strong> para prima, cesantías ni vacaciones (art. 53 del Código Sustantivo del Trabajo). Si la suspensión o la licencia cubre <strong>toda la semana</strong> sin trabajar ningún día, el descanso de esa semana tampoco se paga (art. 173 CST); si trabajaste parte de la semana, el descanso marcado se paga normal. Salud y pensión se descuentan sobre lo que sí te pagan, así que ese descuento baja solo; ojo: la empresa igual debe seguir cotizando a salud y pensión según el caso (en suspensión y en licencia sin sueldo las reglas de cotización no son iguales), y eso no se ve en tu descuento. Al final descuenta <strong>salud (EPS) y pensión</strong>. Si un mes todavía no tiene los valores oficiales cargados, te avisa y no inventa nada.</p>
     <p class="peq">Esta es la <strong>cuenta rápida para cualquier trabajador</strong>. Si cambia el año, no necesitas otra aplicación: ADR Software actualiza esta página con el salario mínimo y el auxilio nuevos que publique el Gobierno y la calculadora sigue funcionando.</p>
   </div>
 </section>
@@ -628,7 +634,7 @@ function esFestivoTabla(iso){
    por año de esta misma aplicación: paramSimple/bloqueoSimple)
    ============================================================ */
 const CLAVE_SIMPLE="calculadora_nomina_sencilla_v1";
-const NOMBRES_MARCA_SIMPLE={trabajo_dia:"Trabajé de DÍA",trabajo_noche:"Trabajé de NOCHE",descanso:"Descanso",incapacidad_general:"Incapacidad (enfermedad)",incapacidad_arl:"Incapacidad ARL",festivo:"Festivo 🎉 (toca un día para marcarlo o quitarlo como festivo)",borrar:"Borrar día"};
+const NOMBRES_MARCA_SIMPLE={trabajo_dia:"Trabajé de DÍA",trabajo_noche:"Trabajé de NOCHE",descanso:"Descanso",incapacidad_general:"Incapacidad (enfermedad)",incapacidad_arl:"Incapacidad ARL",suspendido:"Suspendido ⛔ (ese día no se paga)",no_remunerado:"Día no remunerado 🚫 (licencia sin sueldo)",festivo:"Festivo 🎉 (toca un día para marcarlo o quitarlo como festivo)",borrar:"Borrar día"};
 let cs={salario:0,turnoDia:{i:"06:00",f:"18:00"},turnoNoche:{i:"18:00",f:"06:00"},marcas:{},festivosExtra:{},festivosFuera:{}};
 let ciPeriodo="q1",ciModo="trabajo_dia",ciAnio=0,ciMesNum=0,ciUltimoResultado=null;
 (function(){
@@ -704,13 +710,30 @@ function ciOrdinal(fecha,tipo){
   return ord;
 }
 function ciContar(desde,hasta){
-  const c={trabajo:0,descanso:0,incGen:[],incArl:0};
+  const c={trabajo:0,descanso:0,incGen:[],incArl:0,suspendido:0,noRemunerado:0,descansoSinPago:0};
   for(let f=desde;f<=hasta;f=sumarDias(f,1)){
     const m=cs.marcas[f];
     if(m==="trabajo_dia"||m==="trabajo_noche")c.trabajo++;
     else if(m==="descanso")c.descanso++;
     else if(m==="incapacidad_general")c.incGen.push(f);
     else if(m==="incapacidad_arl")c.incArl++;
+    else if(m==="suspendido")c.suspendido++;
+    else if(m==="no_remunerado")c.noRemunerado++;
+  }
+  /* Art. 173 CST, criterio conservador declarado: si en una semana
+     (lunes a domingo) no se trabajó ningún día por suspensión o
+     licencia sin sueldo (y no hubo incapacidad, que sí conserva el
+     descanso), el descanso marcado de esa semana no se causó y no
+     se paga. Si se trabajó parte de la semana, el descanso se paga
+     como está marcado. */
+  for(let f=desde;f<=hasta;f=sumarDias(f,1)){
+    if(cs.marcas[f]!=="descanso")continue;
+    const lun=lunesDeSemana(f);let trabajoSem=0,incapSem=0,sinPagoSem=0;
+    for(let i=0;i<7;i++){const g=sumarDias(lun,i);const m=cs.marcas[g];
+      if(m==="trabajo_dia"||m==="trabajo_noche")trabajoSem++;
+      else if(m==="incapacidad_general"||m==="incapacidad_arl")incapSem++;
+      else if(m==="suspendido"||m==="no_remunerado")sinPagoSem++;}
+    if(trabajoSem===0&&incapSem===0&&sinPagoSem>0)c.descansoSinPago++;
   }
   return c;
 }
@@ -719,7 +742,8 @@ function calcularSimple(){
   const salario=Number($("#ci-salario").value)||0;
   const pRef=paramSimple(r.desde)||paramSimple(r.hasta);
   const conteo=ciContar(r.desde,r.hasta);
-  const diasPago=conteo.trabajo+conteo.descanso;
+  const diasPago=conteo.trabajo+conteo.descanso-conteo.descansoSinPago;
+  const diasSinPago=conteo.suspendido+conteo.noRemunerado;
   const diario=salario/30;
   const sueldo=diario*diasPago;
   let pagoIncGen=0;
@@ -739,7 +763,21 @@ function calcularSimple(){
   }
   const desglose=ciClasificar(r.desde,r.hasta);
   const precios=ciPrecioHoras(salario,desglose);
-  const auxilio=(pRef&&pRef.smmlv>0&&salario>0&&salario<=2*pRef.smmlv)?(Number(pRef.auxilio)||0)/30*diasPago:0;
+  const auxilioAplica=(pRef&&pRef.smmlv>0&&salario>0&&salario<=2*pRef.smmlv);
+  const auxilio=auxilioAplica?(Number(pRef.auxilio)||0)/30*diasPago:0;
+  /* Lo que se deja de recibir por suspensión / licencia sin sueldo:
+     sueldo del día + auxilio del día (el auxilio es solo por días
+     efectivamente trabajados). No es un descuento extra: esos días
+     simplemente no entran en diasPago. */
+  const noPagado=diario*diasSinPago+(auxilioAplica?(Number(pRef.auxilio)||0)/30*diasSinPago:0);
+  /* Efecto estimado en prestaciones (NO se descuenta del neto: prima,
+     cesantías y vacaciones se pagan después). Art. 53 CST: los días
+     de suspensión/licencia no cuentan como tiempo de servicio.
+     Prima y cesantías: 1 día de salario por cada 360 días -> por cada
+     día no contado se pierde salario/360 en cada una. Vacaciones: 15 días de salario por cada 360 días de servicio
+     (salario/2 al año), o sea salario/720 por día no contado.
+     Total estimado por día: salario/144. Estimación informativa. */
+  const efectoPrestaciones=diasSinPago*(salario/360+salario/360+salario/720);
   const devengado=sueldo+pagoIncGen+pagoIncArl+precios.recargos+precios.extras+auxilio;
   const ibc=devengado-auxilio;
   const salud=ibc*((pRef?Number(pRef.saludTrabajador)||4:4)/100);
@@ -755,10 +793,12 @@ function calcularSimple(){
   const linea=(txt,val)=>"<div>"+txt+": <strong>"+dinero(val)+"</strong></div>";
   const horasClasif=totalCubetas(desglose.totales)/60;
   $("#ci-resultado-detalle").innerHTML=salario>0?
-    "<div><strong>"+conteo.trabajo+" días trabajados · "+conteo.descanso+" descansos · "+conteo.incGen.length+" incapacidad enfermedad · "+conteo.incArl+" incapacidad ARL</strong></div>"+
+    "<div><strong>"+conteo.trabajo+" días trabajados · "+conteo.descanso+" descansos · "+conteo.incGen.length+" incapacidad enfermedad · "+conteo.incArl+" incapacidad ARL"+(conteo.suspendido?" · "+conteo.suspendido+" suspendido(s) ⛔":"")+(conteo.noRemunerado?" · "+conteo.noRemunerado+" no remunerado(s) 🚫":"")+"</strong></div>"+
     linea("Sueldo por "+diasPago+" días pagados",sueldo)+
     (conteo.incGen.length?linea("Incapacidad por enfermedad ("+conteo.incGen.length+" días, pago parcial)",pagoIncGen):"")+
     (conteo.incArl?linea("Incapacidad ARL ("+conteo.incArl+" días al 100%)",pagoIncArl):"")+
+    (diasSinPago?"<div>⛔🚫 Por "+diasSinPago+" día(s) suspendido(s)/no remunerado(s) <strong>no te pagan "+dinero(noPagado)+"</strong> (sueldo + auxilio de esos días). Esos días tampoco cuentan para prima, cesantías ni vacaciones (art. 53 CST): el efecto estimado en esas prestaciones es de unos <strong>"+dinero(efectoPrestaciones)+"</strong> menos cuando te las paguen (no se descuenta de este pago).</div>":"")+
+    (conteo.descansoSinPago?"<div>El descanso de la semana completa sin trabajar por suspensión/licencia no se paga (art. 173 CST): "+conteo.descansoSinPago+" día(s) de descanso sin pago en este período.</div>":"")+
     (precios.recargos?linea("Recargos de noche y dominicales",precios.recargos):"")+
     (precios.extras?linea("Horas extras",precios.extras):"")+
     (auxilio?linea("Auxilio de transporte",auxilio):"")+
@@ -767,7 +807,7 @@ function calcularSimple(){
     (fsp?linea("Fondo de solidaridad (ingresos altos)",-fsp):"")+
     "<div style='margin-top:6px;opacity:.9'>Pago del "+escapar(r.desde)+" al "+escapar(r.hasta)+" · Horas revisadas por el reloj: "+horasClasif.toFixed(1).replace(".",",")+" h</div>"
     :"<div>Escribe arriba tu salario del mes, marca tus días en el calendario y el resultado aparece aquí solo. 👆</div>";
-  ciUltimoResultado={desde:r.desde,hasta:r.hasta,trabajo:conteo.trabajo,descanso:conteo.descanso,diasPago:diasPago,sueldo:sueldo,pagoIncGen:pagoIncGen,pagoIncArl:pagoIncArl,recargos:precios.recargos,extras:precios.extras,auxilio:auxilio,devengado:devengado,ibc:ibc,salud:salud,pension:pension,fsp:fsp,neto:neto,esEstimacion:esEstimacion,totalesMin:desglose.totales};
+  ciUltimoResultado={desde:r.desde,hasta:r.hasta,trabajo:conteo.trabajo,descanso:conteo.descanso,suspendido:conteo.suspendido,noRemunerado:conteo.noRemunerado,diasSinPago:diasSinPago,descansoSinPago:conteo.descansoSinPago,noPagado:noPagado,efectoPrestaciones:efectoPrestaciones,diasPago:diasPago,sueldo:sueldo,pagoIncGen:pagoIncGen,pagoIncArl:pagoIncArl,recargos:precios.recargos,extras:precios.extras,auxilio:auxilio,devengado:devengado,ibc:ibc,salud:salud,pension:pension,fsp:fsp,neto:neto,esEstimacion:esEstimacion,totalesMin:desglose.totales};
   return ciUltimoResultado;
 }
 function renderCalendarioSimple(){
@@ -784,8 +824,8 @@ function renderCalendarioSimple(){
     const iso=isoDe(ciAnio,ciMesNum,dia);
     const m=cs.marcas[iso];
     const esDom=esDomingoISO(iso),esFes=esFestivoTabla(iso);
-    const clase=m==="trabajo_dia"?" marcado-trabajado":m==="trabajo_noche"?" marcado-noche":m==="descanso"?" marcado-descanso":m==="incapacidad_general"?" marcado-incapacidad":m==="incapacidad_arl"?" marcado-incapacidad-arl":"";
-    const etiqueta=m==="trabajo_dia"?"☀️ Trabajé":m==="trabajo_noche"?"🌙 Noche":m==="descanso"?"😴 Descanso":m==="incapacidad_general"?"🏥 Incapacidad":m==="incapacidad_arl"?"🚑 Inc. ARL":"";
+    const clase=m==="trabajo_dia"?" marcado-trabajado":m==="trabajo_noche"?" marcado-noche":m==="descanso"?" marcado-descanso":m==="incapacidad_general"?" marcado-incapacidad":m==="incapacidad_arl"?" marcado-incapacidad-arl":m==="suspendido"?" marcado-suspendido":m==="no_remunerado"?" marcado-no-remunerado":"";
+    const etiqueta=m==="trabajo_dia"?"☀️ Trabajé":m==="trabajo_noche"?"🌙 Noche":m==="descanso"?"😴 Descanso":m==="incapacidad_general"?"🏥 Incapacidad":m==="incapacidad_arl"?"🚑 Inc. ARL":m==="suspendido"?"⛔ Suspendido":m==="no_remunerado"?"🚫 No remunerado":"";
     html+='<div class="cal-dia'+(esDom?" domingo":"")+(esFes?" festivo":"")+clase+(m?"":" sin-registro")+'" data-ci-fecha="'+iso+'"><span class="num">'+dia+"</span>"+
       (esFes?' <span class="etiqueta pendiente">Festivo</span>':"")+"<br>"+
       (etiqueta?"<strong>"+etiqueta+"</strong>":"")+
@@ -918,12 +958,16 @@ function construirReporteExcel(){
   fila("Reporte generado el",hoy.getFullYear()+"-"+pad2(hoy.getMonth()+1)+"-"+pad2(hoy.getDate()))+
   fila("Salario mensual escrito","<strong>"+dinero(salario)+"</strong>")+
   fila("Días trabajados",R.trabajo)+fila("Días de descanso",R.descanso)+
+  (R.suspendido?fila("Días suspendidos ⛔ (no se pagan)",R.suspendido):"")+
+  (R.noRemunerado?fila("Días no remunerados 🚫 (licencia sin sueldo, no se pagan)",R.noRemunerado):"")+
+  (R.descansoSinPago?fila("Descansos sin pago (semana completa sin trabajar, art. 173 CST)",R.descansoSinPago):"")+
   fila("Días con pago (trabajados + descansos)",R.diasPago)+
   '</table>'+
   '<h3>Así sale este sueldo (el porqué)</h3><table>'+
   fila("Sueldo por los días pagados","Salario ÷ 30 × "+R.diasPago+" días = <strong>"+dinero(R.sueldo)+"</strong>")+
   (R.pagoIncGen?fila("Incapacidad por enfermedad","Se paga en parte (66,67% los días 1 a 90 y 50% de 91 a 180, con piso de un salario mínimo diario): <strong>"+dinero(R.pagoIncGen)+"</strong>"):"")+
   (R.pagoIncArl?fila("Incapacidad ARL","Se paga al 100% del salario diario: <strong>"+dinero(R.pagoIncArl)+"</strong>"):"")+
+  (R.diasSinPago?fila("Días suspendidos / no remunerados","Esos días no se pagan: ni sueldo ni auxilio de transporte (el auxilio es solo por días trabajados). Dejas de recibir <strong>"+dinero(R.noPagado)+"</strong>. Tampoco cuentan para prima, cesantías ni vacaciones (art. 53 CST): efecto estimado en prestaciones, unos <strong>"+dinero(R.efectoPrestaciones)+"</strong> menos cuando te las paguen (no se descuenta de este pago). Salud y pensión se descuentan sobre lo que sí te pagan."):"")+
   (R.recargos?fila("Recargos de noche y de dominical/festivo","Horas revisadas una por una con el reloj y la ley de cada fecha: <strong>"+dinero(R.recargos)+"</strong>"):"")+
   (R.extras?fila("Horas extras","Las horas que pasan la jornada máxima de la semana se pagan como extras: <strong>"+dinero(R.extras)+"</strong>"):"")+
   (R.auxilio?fila("Auxilio de transporte","Solo si el salario no pasa de 2 salarios mínimos, proporcional a los días pagados: <strong>"+dinero(R.auxilio)+"</strong>"):fila("Auxilio de transporte","$0 — con este salario no aplica (pasa de 2 salarios mínimos) o no hay días pagados."))+
