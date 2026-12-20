@@ -378,6 +378,10 @@ html.tema-claro .tarjeta a{color:#2563EB}
     <label for="ci-salario" style="margin-top:0">Salario de un mes completo, en pesos</label>
     <input id="ci-salario" class="ci-salario" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej.: 1750905">
     <button class="secundario" id="btn-ci-minimo" style="width:100%">No sé / gano el mínimo: poner el salario mínimo de este año</button>
+    <div class="fila" style="margin-top:10px">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" id="ci-integral" style="width:auto;margin-top:3px"> Mi salario es <strong>integral</strong> <span class="peq">(desde 13 salarios mínimos: ya trae prima y cesantías adentro)</span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" id="ci-retencion" style="width:auto;margin-top:3px"> Descontar también la <strong>retención en la fuente</strong> <span class="peq">(estimación para salarios altos; apagada si no la marcas)</span></label>
+    </div>
     <div class="ci-pregunta">2️⃣ ¿Qué pago quieres calcular?</div>
     <div class="ci-botones" style="grid-template-columns:1fr 1fr 1fr">
       <button type="button" class="ci-boton activo" data-ci-periodo="q1">💵 QUINCENA 1<br><small style="font-weight:600">días 1 al 15</small></button>
@@ -422,7 +426,7 @@ html.tema-claro .tarjeta a{color:#2563EB}
     <button type="button" class="accion" id="btn-reporte">📊 Descargar el reporte en Excel (el porqué de este sueldo)</button>
     <p class="peq">El reporte explica la cuenta completa: días, horas, recargos con sus porcentajes, auxilio y descuentos, día por día. Sirve de <strong>sustento si tienes que reclamar</strong> tu pago.</p>
     <details id="ci-detalle-wrap"><summary>Ver aquí el detalle día por día (el sustento de la cuenta)</summary><div id="ci-detalle-dias" style="font-size:13.5px;line-height:1.6;margin-top:8px"></div></details>
-    <p class="peq" style="margin-top:12px"><strong>¿Cómo lo calcula por dentro?</strong> Tu sueldo sale de los días que marcaste como trabajados + descansos. Las horas se revisan una por una con el reloj: lo de noche lleva su recargo, lo de domingo o festivo el suyo, y cuando en una semana (lunes a domingo) pasas la jornada máxima legal de esa fecha, las horas que sobran se pagan como <strong>extras</strong>. La incapacidad por enfermedad se paga en parte (con piso del salario mínimo diario) y la de ARL al 100%. <strong>Suspendido y día no remunerado:</strong> esos días <strong>no se pagan</strong> (ni sueldo ni auxilio de transporte, porque el auxilio es solo por días trabajados) y <strong>no cuentan</strong> para prima, cesantías ni vacaciones (art. 53 del Código Sustantivo del Trabajo). Si la suspensión o la licencia cubre <strong>toda la semana</strong> sin trabajar ningún día, el descanso de esa semana tampoco se paga (art. 173 CST); si trabajaste parte de la semana, el descanso marcado se paga normal. Salud y pensión se descuentan sobre lo que sí te pagan, así que ese descuento baja solo; ojo: la empresa igual debe seguir cotizando a salud y pensión según el caso (en suspensión y en licencia sin sueldo las reglas de cotización no son iguales), y eso no se ve en tu descuento. Al final descuenta <strong>salud (EPS) y pensión</strong>. Si un mes todavía no tiene los valores oficiales cargados, te avisa y no inventa nada.</p>
+    <p class="peq" style="margin-top:12px"><strong>¿Cómo lo calcula por dentro?</strong> Tu sueldo sale de los días que marcaste como trabajados + descansos. Las horas se revisan una por una con el reloj: lo de noche lleva su recargo, lo de domingo o festivo el suyo, y cuando en una semana (lunes a domingo) pasas la jornada máxima legal de esa fecha, las horas que sobran se pagan como <strong>extras</strong>. La incapacidad por enfermedad se paga en parte (con piso del salario mínimo diario) y la de ARL al 100%. <strong>Suspendido y día no remunerado:</strong> esos días <strong>no se pagan</strong> (ni sueldo ni auxilio de transporte, porque el auxilio es solo por días trabajados) y <strong>no cuentan</strong> para prima, cesantías ni vacaciones (art. 53 del Código Sustantivo del Trabajo). Si la suspensión o la licencia cubre <strong>toda la semana</strong> sin trabajar ningún día, el descanso de esa semana tampoco se paga (art. 173 CST); si trabajaste parte de la semana, el descanso marcado se paga normal. Salud y pensión se descuentan sobre lo que sí te pagan, así que ese descuento baja solo; ojo: la empresa igual debe seguir cotizando a salud y pensión según el caso (en suspensión y en licencia sin sueldo las reglas de cotización no son iguales), y eso no se ve en tu descuento. Al final descuenta <strong>salud (EPS) y pensión</strong>; si tu base mensual llega a 4 salarios mínimos, también el <strong>Fondo de Solidaridad Pensional</strong> por tramos (1% hasta 2%). Si ganas alto puedes marcar la <strong>retención en la fuente</strong> (estimación) y, si tu contrato es <strong>salario integral</strong> (desde 13 salarios mínimos), marca esa casilla: se cotiza sobre el 70% y la prima y las cesantías ya van adentro. Si un mes todavía no tiene los valores oficiales cargados, te avisa y no inventa nada.</p>
     <p class="peq">Esta es la <strong>cuenta rápida para cualquier trabajador</strong>. Si cambia el año, no necesitas otra aplicación: ADR Software actualiza esta página con el salario mínimo y el auxilio nuevos que publique el Gobierno y la calculadora sigue funcionando.</p>
   </div>
 </section>
@@ -505,6 +509,7 @@ html.tema-claro .tarjeta a{color:#2563EB}
   <div class="fila">
     <div><label for="cfg-smmlv">Salario mínimo de este año ($)</label><input id="cfg-smmlv" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej.: 1750905"></div>
     <div><label for="cfg-auxilio">Auxilio de transporte de este año ($)</label><input id="cfg-auxilio" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej.: 249095"></div>
+    <div><label for="cfg-uvt">UVT de este año ($, la publica la DIAN)</label><input id="cfg-uvt" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 52374"></div>
   </div>
   <h3>Tramos del año (si algo cambia a mitad de año)</h3>
   <p class="peq">Casi todos los años tienen un solo tramo. Si el Gobierno cambia la jornada o el recargo dominical a mitad de año, aquí quedan dos o más tramos. Puedes corregir las fechas y los valores de cada tramo.</p>
@@ -574,8 +579,8 @@ function totalCubetas(c){return CUBETAS.reduce((s,k)=>s+c[k],0);}
    ============================================================ */
 const FESTIVOS_2025=["2025-01-01","2025-01-06","2025-03-24","2025-04-17","2025-04-18","2025-05-01","2025-06-02","2025-06-23","2025-06-30","2025-07-20","2025-08-07","2025-08-18","2025-10-13","2025-11-03","2025-11-17","2025-12-08","2025-12-25"];
 const FESTIVOS_2026=["2026-01-01","2026-01-12","2026-03-23","2026-04-02","2026-04-03","2026-05-01","2026-05-18","2026-06-08","2026-06-15","2026-06-29","2026-07-20","2026-08-07","2026-08-17","2026-10-12","2026-11-02","2026-11-16","2026-12-08","2026-12-25"];
-function cfgAnioBase(smmlv,auxilio,tramos,festivos){
-  return {smmlv:smmlv,auxilio:auxilio,recargoNocturno:35,extraDiurna:25,extraNocturna:75,
+function cfgAnioBase(smmlv,auxilio,tramos,festivos,uvt){
+  return {smmlv:smmlv,auxilio:auxilio,uvt:uvt||0,recargoNocturno:35,extraDiurna:25,extraNocturna:75,
     incap1a90:66.67,incap91a180:50,incapARL:100,salud:4,pension:4,tramos:tramos,festivos:festivos};
 }
 function CFG_DEFECTO(){
@@ -584,11 +589,11 @@ function CFG_DEFECTO(){
       {desde:"2025-01-01",hasta:"2025-06-30",jornada:46,nocheDesde:21,dominical:75},
       {desde:"2025-07-01",hasta:"2025-07-14",jornada:46,nocheDesde:21,dominical:80},
       {desde:"2025-07-15",hasta:"2025-12-24",jornada:44,nocheDesde:21,dominical:80},
-      {desde:"2025-12-25",hasta:"2025-12-31",jornada:44,nocheDesde:19,dominical:80}],FESTIVOS_2025),
+      {desde:"2025-12-25",hasta:"2025-12-31",jornada:44,nocheDesde:19,dominical:80}],FESTIVOS_2025,49799),
     2026:cfgAnioBase(1750905,249095,[
       {desde:"2026-01-01",hasta:"2026-06-30",jornada:44,nocheDesde:19,dominical:80},
       {desde:"2026-07-01",hasta:"2026-07-14",jornada:44,nocheDesde:19,dominical:90},
-      {desde:"2026-07-15",hasta:"2026-12-31",jornada:42,nocheDesde:19,dominical:90}],FESTIVOS_2026),
+      {desde:"2026-07-15",hasta:"2026-12-31",jornada:42,nocheDesde:19,dominical:90}],FESTIVOS_2026,52374),
     2027:cfgAnioBase(0,0,[
       {desde:"2027-01-01",hasta:"2027-06-30",jornada:42,nocheDesde:19,dominical:90},
       {desde:"2027-07-01",hasta:"2027-12-31",jornada:42,nocheDesde:19,dominical:100}],[])
@@ -601,7 +606,7 @@ let CFG=CFG_DEFECTO();
 function paramSimple(iso){
   const c=CFG[Number(iso.slice(0,4))];if(!c||!Array.isArray(c.tramos))return null;
   const t=c.tramos.find(t=>iso>=t.desde&&(!t.hasta||iso<=t.hasta));if(!t)return null;
-  return {smmlv:Number(c.smmlv)||0,auxilio:Number(c.auxilio)||0,
+  return {smmlv:Number(c.smmlv)||0,auxilio:Number(c.auxilio)||0,uvt:Number(c.uvt)||({2025:49799,2026:52374}[Number(iso.slice(0,4))]||0),
     jornadaMaxima:Number(t.jornada)||42,divisor:Math.round((Number(t.jornada)||42)/6*30),
     nocheDesde:Number(t.nocheDesde)||19,recargoDominical:Number(t.dominical)||0,
     recargoNocturno:Number(c.recargoNocturno)||0,extraDiurna:Number(c.extraDiurna)||0,extraNocturna:Number(c.extraNocturna)||0,
@@ -635,17 +640,17 @@ function esFestivoTabla(iso){
    ============================================================ */
 const CLAVE_SIMPLE="calculadora_nomina_sencilla_v1";
 const NOMBRES_MARCA_SIMPLE={trabajo_dia:"Trabajé de DÍA",trabajo_noche:"Trabajé de NOCHE",descanso:"Descanso",incapacidad_general:"Incapacidad (enfermedad)",incapacidad_arl:"Incapacidad ARL",suspendido:"Suspendido ⛔ (ese día no se paga)",no_remunerado:"Día no remunerado 🚫 (licencia sin sueldo)",festivo:"Festivo 🎉 (toca un día para marcarlo o quitarlo como festivo)",borrar:"Borrar día"};
-let cs={salario:0,turnoDia:{i:"06:00",f:"18:00"},turnoNoche:{i:"18:00",f:"06:00"},marcas:{},festivosExtra:{},festivosFuera:{}};
+let cs={salario:0,integral:false,retencion:false,turnoDia:{i:"06:00",f:"18:00"},turnoNoche:{i:"18:00",f:"06:00"},marcas:{},festivosExtra:{},festivosFuera:{}};
 let ciPeriodo="q1",ciModo="trabajo_dia",ciAnio=0,ciMesNum=0,ciUltimoResultado=null;
 (function(){
   const hoy=new Date();ciAnio=hoy.getFullYear();ciMesNum=hoy.getMonth()+1;
   ciPeriodo=hoy.getDate()<=15?"q1":"q2";
   try{
     const crudo=localStorage.getItem(CLAVE_SIMPLE);
-    if(crudo){const d=JSON.parse(crudo);if(d&&typeof d==="object"){if(d.salario)cs.salario=Number(d.salario)||0;if(d.turnoDia)cs.turnoDia=d.turnoDia;if(d.turnoNoche)cs.turnoNoche=d.turnoNoche;if(d.marcas)cs.marcas=d.marcas;if(d.festivosExtra)cs.festivosExtra=d.festivosExtra;if(d.festivosFuera)cs.festivosFuera=d.festivosFuera;if(d.cfg&&typeof d.cfg==="object")CFG=d.cfg;}}
+    if(crudo){const d=JSON.parse(crudo);if(d&&typeof d==="object"){if(d.salario)cs.salario=Number(d.salario)||0;cs.integral=!!d.integral;cs.retencion=!!d.retencion;if(d.turnoDia)cs.turnoDia=d.turnoDia;if(d.turnoNoche)cs.turnoNoche=d.turnoNoche;if(d.marcas)cs.marcas=d.marcas;if(d.festivosExtra)cs.festivosExtra=d.festivosExtra;if(d.festivosFuera)cs.festivosFuera=d.festivosFuera;if(d.cfg&&typeof d.cfg==="object")CFG=d.cfg;}}
   }catch(err){/* almacenamiento no disponible: la calculadora funciona igual, solo no recuerda entre visitas */}
 })();
-function csGuardar(){try{localStorage.setItem(CLAVE_SIMPLE,JSON.stringify({salario:cs.salario,turnoDia:cs.turnoDia,turnoNoche:cs.turnoNoche,marcas:cs.marcas,festivosExtra:cs.festivosExtra,festivosFuera:cs.festivosFuera,cfg:CFG}));}catch(err){}}
+function csGuardar(){try{localStorage.setItem(CLAVE_SIMPLE,JSON.stringify({salario:cs.salario,integral:!!cs.integral,retencion:!!cs.retencion,turnoDia:cs.turnoDia,turnoNoche:cs.turnoNoche,marcas:cs.marcas,festivosExtra:cs.festivosExtra,festivosFuera:cs.festivosFuera,cfg:CFG}));}catch(err){}}
 function ciRango(){
   if(ciPeriodo==="q1")return{desde:isoDe(ciAnio,ciMesNum,1),hasta:isoDe(ciAnio,ciMesNum,15)};
   if(ciPeriodo==="q2")return{desde:isoDe(ciAnio,ciMesNum,16),hasta:isoDe(ciAnio,ciMesNum,diasEnMes(ciAnio,ciMesNum))};
@@ -737,6 +742,40 @@ function ciContar(desde,hasta){
   }
   return c;
 }
+/* Fondo de Solidaridad Pensional por tramos (Ley 100 art. 27,
+   texto de la Ley 797 de 2003 arts. 7 y 8): porcentaje sobre el
+   IBC según cuántos salarios mínimos sea el IBC MENSUAL. */
+function ciTasaFSP(ibcMes,smmlv){
+  if(!(smmlv>0)||!(ibcMes>0))return 0;
+  const s=ibcMes/smmlv;
+  if(s<4)return 0;
+  if(s<16)return 1;
+  if(s<=17)return 1.2;
+  if(s<=18)return 1.4;
+  if(s<=19)return 1.6;
+  if(s<=20)return 1.8;
+  return 2;
+}
+/* Retención en la fuente por salarios, procedimiento 1
+   (arts. 383 y 385 ET): depuración básica sin deducciones
+   personales: pago laboral del mes menos aportes obligatorios,
+   menos renta exenta del 25% (tope 790 UVT/año, art. 206 num. 10)
+   y límite global 40% / 1.340 UVT/año (art. 336). ESTIMACIÓN:
+   la real depende de dependientes, vivienda, prepagada, etc. */
+function ciRetencionMes(pagoLaboralMes,aportesMes,uvt){
+  if(!(uvt>0)||!(pagoLaboralMes>0))return 0;
+  const subtotal=Math.max(0,pagoLaboralMes-aportesMes);
+  const exenta=Math.min(subtotal*0.25,(790/12)*uvt,subtotal*0.40,(1340/12)*uvt);
+  const baseUVT=Math.max(0,subtotal-exenta)/uvt;
+  let retUVT=0;
+  if(baseUVT>2300)retUVT=(baseUVT-2300)*0.39+770;
+  else if(baseUVT>945)retUVT=(baseUVT-945)*0.37+268;
+  else if(baseUVT>640)retUVT=(baseUVT-640)*0.35+162;
+  else if(baseUVT>360)retUVT=(baseUVT-360)*0.33+69;
+  else if(baseUVT>150)retUVT=(baseUVT-150)*0.28+10;
+  else if(baseUVT>95)retUVT=(baseUVT-95)*0.19;
+  return retUVT*uvt;
+}
 function calcularSimple(){
   const r=ciRango();
   const salario=Number($("#ci-salario").value)||0;
@@ -763,7 +802,8 @@ function calcularSimple(){
   }
   const desglose=ciClasificar(r.desde,r.hasta);
   const precios=ciPrecioHoras(salario,desglose);
-  const auxilioAplica=(pRef&&pRef.smmlv>0&&salario>0&&salario<=2*pRef.smmlv);
+  const esIntegral=!!cs.integral;
+  const auxilioAplica=(!esIntegral&&pRef&&pRef.smmlv>0&&salario>0&&salario<=2*pRef.smmlv);
   const auxilio=auxilioAplica?(Number(pRef.auxilio)||0)/30*diasPago:0;
   /* Lo que se deja de recibir por suspensión / licencia sin sueldo:
      sueldo del día + auxilio del día (el auxilio es solo por días
@@ -777,16 +817,31 @@ function calcularSimple(){
      día no contado se pierde salario/360 en cada una. Vacaciones: 15 días de salario por cada 360 días de servicio
      (salario/2 al año), o sea salario/720 por día no contado.
      Total estimado por día: salario/144. Estimación informativa. */
-  const efectoPrestaciones=diasSinPago*(salario/360+salario/360+salario/720);
+  /* Con salario integral la prima y las cesantías ya van adentro
+     (art. 132 CST): el efecto que queda es solo vacaciones. */
+  const efectoPrestaciones=esIntegral?diasSinPago*(salario/720):diasSinPago*(salario/360+salario/360+salario/720);
   const devengado=sueldo+pagoIncGen+pagoIncArl+precios.recargos+precios.extras+auxilio;
-  const ibc=devengado-auxilio;
+  /* Salario integral: se cotiza sobre el 70% (art. 132 CST). */
+  const ibc=(devengado-auxilio)*(esIntegral?0.7:1);
   const salud=ibc*((pRef?Number(pRef.saludTrabajador)||4:4)/100);
   const pension=ibc*((pRef?Number(pRef.pensionTrabajador)||4:4)/100);
-  const fsp=(pRef&&pRef.smmlv>0&&ibc>=4*pRef.smmlv)?ibc*0.01:0;
-  const neto=devengado-salud-pension-fsp;
+  /* El tramo del Fondo se mira con el IBC del MES completo:
+     en quincena se duplica solo para ubicar el tramo. */
+  const factorMes=ciPeriodo==="mes"?1:2;
+  const tasaFSP=ciTasaFSP(ibc*factorMes,pRef?pRef.smmlv:0);
+  const fsp=ibc*tasaFSP/100;
+  const minIntegral=pRef&&pRef.smmlv>0?13*pRef.smmlv:0;
+  const integralBajoMinimo=esIntegral&&salario>0&&minIntegral>0&&salario<minIntegral;
+  let retencion=0;
+  if(cs.retencion&&pRef&&pRef.uvt>0){
+    retencion=ciRetencionMes((devengado-auxilio)*factorMes,(salud+pension+fsp)*factorMes,pRef.uvt)/factorMes;
+  }
+  const neto=devengado-salud-pension-fsp-retencion;
   const motivos=[];
   [r.desde,r.hasta].forEach(f=>{const b=bloqueoSimple(f);if(b.bloqueado&&motivos.indexOf(b.motivo)<0)motivos.push(b.motivo);});
   if(desglose.sinParametros.length)motivos.push("Hay días de este período sin parámetros legales cargados ("+desglose.sinParametros.join(", ")+"): sus horas no se pudieron pagar en esta cuenta.");
+  if(integralBajoMinimo)motivos.push("Marcaste salario integral, pero el salario escrito ("+dinero(salario)+") no alcanza el mínimo legal del integral: 13 salarios mínimos = "+dinero(minIntegral)+" (art. 132 CST). Revisa el valor o desmarca la casilla.");
+  if(cs.retencion&&(!pRef||!(pRef.uvt>0)))motivos.push("Pediste retención en la fuente, pero este año aún no tiene UVT cargada: no se descontó nada por ese concepto.");
   const esEstimacion=motivos.length>0;
   $("#ci-aviso").innerHTML=esEstimacion?'<div class="aviso"><strong>Ojo, es una ESTIMACIÓN:</strong><br>'+motivos.map(m=>escapar(m)).join("<br>")+"</div>":"";
   $("#ci-neto").textContent=salario>0?dinero(neto):"$0";
@@ -804,10 +859,12 @@ function calcularSimple(){
     (auxilio?linea("Auxilio de transporte",auxilio):"")+
     linea("Te descuentan salud (EPS)",-salud)+
     linea("Te descuentan pensión",-pension)+
-    (fsp?linea("Fondo de solidaridad (ingresos altos)",-fsp):"")+
+    (fsp?linea("Fondo de solidaridad pensional ("+String(tasaFSP).replace(".",",")+"% de tu base)",-fsp):"")+
+    (retencion?linea("Retención en la fuente (estimación)",-retencion):"")+
+    (esIntegral?"<div>Salario integral: salud, pensión y fondo se calculan sobre el 70% de tu salario; prima y cesantías ya van adentro, sin auxilio de transporte.</div>":"")+
     "<div style='margin-top:6px;opacity:.9'>Pago del "+escapar(r.desde)+" al "+escapar(r.hasta)+" · Horas revisadas por el reloj: "+horasClasif.toFixed(1).replace(".",",")+" h</div>"
     :"<div>Escribe arriba tu salario del mes, marca tus días en el calendario y el resultado aparece aquí solo. 👆</div>";
-  ciUltimoResultado={desde:r.desde,hasta:r.hasta,trabajo:conteo.trabajo,descanso:conteo.descanso,suspendido:conteo.suspendido,noRemunerado:conteo.noRemunerado,diasSinPago:diasSinPago,descansoSinPago:conteo.descansoSinPago,noPagado:noPagado,efectoPrestaciones:efectoPrestaciones,diasPago:diasPago,sueldo:sueldo,pagoIncGen:pagoIncGen,pagoIncArl:pagoIncArl,recargos:precios.recargos,extras:precios.extras,auxilio:auxilio,devengado:devengado,ibc:ibc,salud:salud,pension:pension,fsp:fsp,neto:neto,esEstimacion:esEstimacion,totalesMin:desglose.totales};
+  ciUltimoResultado={desde:r.desde,hasta:r.hasta,trabajo:conteo.trabajo,descanso:conteo.descanso,suspendido:conteo.suspendido,noRemunerado:conteo.noRemunerado,diasSinPago:diasSinPago,descansoSinPago:conteo.descansoSinPago,noPagado:noPagado,efectoPrestaciones:efectoPrestaciones,diasPago:diasPago,sueldo:sueldo,pagoIncGen:pagoIncGen,pagoIncArl:pagoIncArl,recargos:precios.recargos,extras:precios.extras,auxilio:auxilio,devengado:devengado,ibc:ibc,salud:salud,pension:pension,fsp:fsp,tasaFSP:tasaFSP,retencion:retencion,esIntegral:esIntegral,integralBajoMinimo:integralBajoMinimo,minIntegral:minIntegral,neto:neto,esEstimacion:esEstimacion,totalesMin:desglose.totales};
   return ciUltimoResultado;
 }
 function renderCalendarioSimple(){
@@ -867,6 +924,7 @@ function ciTocarDia(fecha){
 }
 function renderCalculadoraSimple(){
   if(cs.salario>0&&!$("#ci-salario").value)$("#ci-salario").value=cs.salario;
+  $("#ci-integral").checked=!!cs.integral;$("#ci-retencion").checked=!!cs.retencion;
   $("#ci-turno-dia-i").value=cs.turnoDia.i;$("#ci-turno-dia-f").value=cs.turnoDia.f;
   $("#ci-turno-noche-i").value=cs.turnoNoche.i;$("#ci-turno-noche-f").value=cs.turnoNoche.f;
   renderCalendarioSimple();calcularSimple();
@@ -880,6 +938,8 @@ document.querySelectorAll("[data-ci-modo]").forEach(b=>b.addEventListener("click
 $("#btn-ci-mes-antes").addEventListener("click",()=>{ciMesNum--;if(ciMesNum<1){ciMesNum=12;ciAnio--;}renderCalendarioSimple();calcularSimple();});
 $("#btn-ci-mes-sig").addEventListener("click",()=>{ciMesNum++;if(ciMesNum>12){ciMesNum=1;ciAnio++;}renderCalendarioSimple();calcularSimple();});
 $("#ci-salario").addEventListener("input",()=>{cs.salario=Number($("#ci-salario").value)||0;csGuardar();calcularSimple();});
+$("#ci-integral").addEventListener("change",()=>{cs.integral=$("#ci-integral").checked;csGuardar();calcularSimple();});
+$("#ci-retencion").addEventListener("change",()=>{cs.retencion=$("#ci-retencion").checked;csGuardar();calcularSimple();});
 [["#ci-turno-dia-i","turnoDia","i"],["#ci-turno-dia-f","turnoDia","f"],["#ci-turno-noche-i","turnoNoche","i"],["#ci-turno-noche-f","turnoNoche","f"]].forEach(cfg=>{
   $(cfg[0]).addEventListener("change",()=>{cs[cfg[1]][cfg[2]]=$(cfg[0]).value;csGuardar();calcularSimple();});
 });
@@ -974,7 +1034,9 @@ function construirReporteExcel(){
   fila("Total devengado","<strong>"+dinero(R.devengado)+"</strong>")+
   fila("Descuento de salud (EPS)","<strong>− "+dinero(R.salud)+"</strong>")+
   fila("Descuento de pensión","<strong>− "+dinero(R.pension)+"</strong>")+
-  (R.fsp?fila("Fondo de solidaridad pensional","<strong>− "+dinero(R.fsp)+"</strong>"):"")+
+  (R.fsp?fila("Fondo de solidaridad pensional","Tramo según tu base mensual (Ley 797 de 2003): "+String(R.tasaFSP).replace(".",",")+"% = <strong>− "+dinero(R.fsp)+"</strong>"):"")+
+  (R.retencion?fila("Retención en la fuente (estimación)","Procedimiento 1 (arts. 383 y 385 ET), depuración básica sin deducciones personales: puede variar según dependientes, vivienda o medicina prepagada. <strong>− "+dinero(R.retencion)+"</strong>"):"")+
+  (R.esIntegral?fila("Salario integral","Salud, pensión y fondo sobre el 70% del salario (art. 132 CST); prima y cesantías ya van adentro y no hay auxilio de transporte."+(R.integralBajoMinimo?" ⚠️ El salario escrito no alcanza el mínimo legal del integral (13 salarios mínimos = "+dinero(R.minIntegral)+").":"")):"")+
   fila("LO QUE DEBE LLEGAR (NETO)","<strong>"+dinero(R.neto)+"</strong>")+
   (R.esEstimacion?fila("⚠️ Aviso","Esta cuenta salió como ESTIMACIÓN: falta escribir algún valor oficial del año (mira el aviso amarillo de la calculadora)."):"")+
   '</table>'+
@@ -988,7 +1050,8 @@ function construirReporteExcel(){
    fila("La noche empieza a las",pRef.nocheDesde+":00")+
    fila("Recargo nocturno",pRef.recargoNocturno+"%")+fila("Recargo dominical/festivo","según la fecha (la ley lo cambia a mitad de año)")+
    fila("Hora extra de día / de noche",pRef.extraDiurna+"% / "+pRef.extraNocturna+"%")+
-   fila("Descuento de salud / pensión del trabajador",pRef.saludTrabajador+"% / "+pRef.pensionTrabajador+"%")
+   fila("Descuento de salud / pensión del trabajador",pRef.saludTrabajador+"% / "+pRef.pensionTrabajador+"%")+
+   (pRef.uvt?fila("UVT del año (DIAN)",dinero(pRef.uvt)):"")
   :fila("Parámetros","Sin parámetros para este período."))+
   '</table>'+
   '<p>Reporte generado con Calcula tu Nómina, con los valores de ley cargados en la aplicación (valores oficiales cargados en esta página). Las horas se clasifican minuto a minuto según el turno marcado, la jornada máxima de cada semana y los domingos y festivos del calendario.</p>'+
@@ -1022,6 +1085,7 @@ function renderCfg(){
     :'<div class="aviso"><strong>Este año todavía no tiene salario mínimo.</strong> Cuando el Gobierno lo publique, escríbelo aquí abajo y toca «Guardar». Mientras tanto, las cuentas de este año salen como estimación.</div>';
   $("#cfg-smmlv").value=c.smmlv||"";
   $("#cfg-auxilio").value=c.auxilio||"";
+  $("#cfg-uvt").value=c.uvt||"";
   $("#cfg-p-nocturno").value=c.recargoNocturno;$("#cfg-p-extrad").value=c.extraDiurna;$("#cfg-p-extran").value=c.extraNocturna;
   $("#cfg-p-incap1").value=c.incap1a90;$("#cfg-p-incap2").value=c.incap91a180;$("#cfg-p-incaparl").value=c.incapARL;
   $("#cfg-p-salud").value=c.salud;$("#cfg-p-pension").value=c.pension;
@@ -1051,6 +1115,7 @@ function cfgLeerCampos(){
   const c=CFG[cfgAnioSel];if(!c)return;
   c.smmlv=Number($("#cfg-smmlv").value)||0;
   c.auxilio=Number($("#cfg-auxilio").value)||0;
+  c.uvt=Number($("#cfg-uvt").value)||0;
   c.recargoNocturno=Number($("#cfg-p-nocturno").value)||0;
   c.extraDiurna=Number($("#cfg-p-extrad").value)||0;
   c.extraNocturna=Number($("#cfg-p-extran").value)||0;
