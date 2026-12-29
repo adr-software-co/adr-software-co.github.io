@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src blob:">
+<title>Control de Horarios — Hotel The Brown</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#17202a;--mut:#68707a;--acc:#0b5cad;--line:#dde2e8;--ok:#137333}
+@media(prefers-color-scheme:dark){:root{--bg:#11161c;--card:#1b222b;--tx:#eef2f6;--mut:#9aa7b4;--line:#2c3642;--acc:#5aa9e6}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:var(--bg);color:var(--tx)}
+header{padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:19px;margin:0 0 10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input,select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+button{cursor:pointer}button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+main{max-width:860px;margin:auto;padding:14px}
+.tanda{font-weight:800;margin:20px 4px 8px;font-size:17px}
+.linea{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
+.nombre{flex:1;min-width:130px;font-weight:650}.area{color:var(--mut);font-weight:400;font-size:14px}
+.marca{min-width:118px}.marca.hecha{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sec{border-top:6px solid var(--acc);margin-top:34px;padding-top:8px}
+.small{color:var(--mut);font-size:14px}.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--tx);width:min(92vw,480px)}
+dialog label{display:block;margin:10px 0 4px}dialog input,dialog select{width:100%}
+@media(max-width:640px){.linea{flex-wrap:wrap}.nombre{flex-basis:100%}.marca{flex:1}}
+</style></head><body>
+<header><h1>Control de Horarios — Hotel The Brown</h1>
+<div class="row"><label>Fecha <input type="date" id="fecha"></label>
+<button id="hoy">Hoy</button><button id="reset">Resetear</button>
+<button class="pri" id="fotoBtn">+ Agregar foto</button><input type="file" id="foto" accept="image/*" multiple hidden>
+<button id="manualBtn">+ Nuevo o extra</button></div>
+<p class="small" id="estado">Los datos se guardan en este navegador. La foto se lee aquí mismo; revisa los nombres que no se entiendan.</p></header>
+<main>
+<section class="panel"><h2 style="margin-top:0">Informes en PDF</h2>
+<div class="row"><label>Consecutivo trabajadores <input id="consT" inputmode="numeric" style="width:110px"></label>
+<button class="pri" id="pdfT">PDF trabajadores tarde</button></div>
+<div class="row" style="margin-top:8px"><label>Consecutivo administrativos <input id="consA" inputmode="numeric" style="width:110px"></label>
+<button class="pri" id="pdfA">PDF administrativos</button></div>
+<p class="small" id="previa"></p></section>
+<div id="lista"></div>
+<section class="sec"><h2>Administrativos</h2>
+<div class="row"><button class="pri" id="fotoABtn">+ Agregar foto</button><input type="file" id="fotoA" accept="image/*" multiple hidden>
+<button id="manualABtn">+ Manual</button></div><div id="listaA"></div></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="form">
+<h3 id="dlgT">Editar</h3>
+<label>Nombre<input id="fNombre" required></label>
+<label>Área<input id="fArea" list="areas"><datalist id="areas"><option>Administrativa</option><option>Empleados</option><option>Meseros</option><option>Recepción</option><option>Producción</option><option>Steward</option><option>Panadería</option><option>Pizzería</option><option>Operación</option></datalist></label>
+<label>Hora programada de ingreso<input type="time" id="fHora"></label>
+<label>Ingreso real (fecha y hora)<input type="datetime-local" id="fIn"></label>
+<label>Salida real (fecha y hora)<input type="datetime-local" id="fOut"></label>
+<label>Ubicación<select id="fAdmin"><option value="0">Lista principal</option><option value="1">Administrativos</option></select></label>
+<div class="row" style="margin-top:14px"><button class="pri" id="guardar" value="ok">Guardar</button>
+<button id="borrar" type="button">Borrar</button><button value="cancel">Cancelar</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const TURNOS={};const add=(a,b,c)=>{for(let i=a;i<=b;i++){let h=c+(i-a)*60;TURNOS[i]=[h,h+510]}};
+add(5,22,300);add(25,31,330);add(32,43,750);add(77,100,780);
+[60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76].forEach((c,i)=>TURNOS[c]=[[60,240,300,330,360,390,420,450,480,510,540,570,600,660,690,720,750][i],null]);
+let DB=JSON.parse(localStorage.getItem('horariosBrown')||'{"dias":{},"consT":"","consA":""}');
+const save=()=>localStorage.setItem('horariosBrown',JSON.stringify(DB));
+const hoyISO=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('fecha').value=hoyISO();$('consT').value=DB.consT||'';$('consA').value=DB.consA||'';
+const dia=()=>DB.dias[$('fecha').value]||(DB.dias[$('fecha').value]=[]);
+const fmtMin=m=>m==null?'':String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fmtDT=s=>{if(!s)return'';let d=new Date(s);return d.toLocaleDateString('es-CO',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false})};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderLista(el,admin){
+ const rows=dia().filter(p=>!!p.admin===admin);
+ if(!rows.length){el.innerHTML='<p class="small">Todavía no hay nombres para este día.</p>';return}
+ const grupos={};rows.forEach(p=>{let k=p.hora==null?'ultimo':p.hora;(grupos[k]=grupos[k]||[]).push(p)});
+ el.innerHTML=Object.keys(grupos).sort((a,b)=>(a==='ultimo'?9999:+a)-(b==='ultimo'?9999:+b)).map(k=>
+  '<div class="tanda">'+(k==='ultimo'?'De último · código no entendido':'Entran a las '+fmtMin(+k))+'</div>'+
+  grupos[k].sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(p=>{
+   let i=dia().indexOf(p);
+   return '<div class="linea"><div class="nombre">'+esc(p.nombre)+' <span class="area">· '+esc(p.area||'Sin área')+'</span></div>'+
+   '<button class="marca '+(p.ingreso?'hecha':'')+'" onclick="marcar('+i+',\'ingreso\')">'+(p.ingreso?'Ingreso '+fmtDT(p.ingreso):'Ingreso')+'</button>'+
+   '<button class="marca '+(p.salida?'hecha':'')+'" onclick="marcar('+i+',\'salida\')">'+(p.salida?'Salida '+fmtDT(p.salida):'Salida')+'</button>'+
+   '<button onclick="editar('+i+')">Editar</button></div>'}).join('')).join('');
+}
+function previa(){let f=$('fecha').value.split('-').reverse().join('-');
+ $('previa').textContent=(DB.consT?DB.consT+'-'+f+' CONTROL INGRESO DE EMPLEADOS':'')+(DB.consA?'  ·  '+DB.consA+'-'+f+' CONTROL HORARIOS PERSONAL ADMINISTRATIVO':'')}
+function render(){renderLista($('lista'),false);renderLista($('listaA'),true);previa();save()}
+window.marcar=(i,campo)=>{let p=dia()[i];p[campo]=p[campo]?null:new Date().toISOString();render()};
+let editI=null;
+window.editar=i=>{editI=i;let p=dia()[i];$('dlgT').textContent='Editar';
+ $('fNombre').value=p.nombre;$('fArea').value=p.area||'';$('fHora').value=p.hora==null?'':fmtMin(p.hora);
+ $('fIn').value=p.ingreso?p.ingreso.slice(0,16):'';$('fOut').value=p.salida?p.salida.slice(0,16):'';
+ $('fAdmin').value=p.admin?'1':'0';$('borrar').style.display='';$('dlg').showModal()};
+function nuevo(admin){editI=null;$('dlgT').textContent=admin?'Nuevo administrativo':'Nuevo o extra';
+ ['fNombre','fArea','fHora','fIn','fOut'].forEach(id=>$(id).value='');$('fAdmin').value=admin?'1':'0';
+ $('borrar').style.display='none';$('dlg').showModal()}
+$('form').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='cancel')return;
+ let h=$('fHora').value?+$('fHora').value.split(':')[0]*60+ +$('fHora').value.split(':')[1]:null;
+ let p={nombre:$('fNombre').value.trim(),area:$('fArea').value.trim(),hora:h,
+  ingreso:$('fIn').value?new Date($('fIn').value).toISOString():null,
+  salida:$('fOut').value?new Date($('fOut').value).toISOString():null,admin:$('fAdmin').value==='1'};
+ if(!p.nombre)return;if(editI==null)dia().push(p);else Object.assign(dia()[editI],p);render()});
+$('borrar').onclick=()=>{if(editI!=null&&confirm('¿Borrar esta persona de este día?')){dia().splice(editI,1);$('dlg').close();render()}};
+$('fecha').onchange=render;$('hoy').onclick=()=>{$('fecha').value=hoyISO();render()};
+$('reset').onclick=()=>{if(confirm('¿Resetear? Las dos listas de este día quedan en blanco.')){DB.dias[$('fecha').value]=[];render()}};
+$('manualBtn').onclick=()=>nuevo(false);$('manualABtn').onclick=()=>nuevo(true);
+$('consT').oninput=e=>{DB.consT=e.target.value.trim();previa();save()};
+$('consA').oninput=e=>{DB.consA=e.target.value.trim();previa();save()};
+// Lectura de foto en el navegador (OCR). Compara por nombre: actualiza o anexa.
+async function leerFotos(files,admin){
+ $('estado').textContent='Leyendo foto…';
+ for(let f of files){
+  try{let r=await Tesseract.recognize(f,'spa');let lineas=r.data.text.split('\n').map(s=>s.trim()).filter(Boolean);
+   let area=admin?'Administrativa':'',nuevos=0,act=0;
+   for(let ln of lineas){
+    let sec=ln.match(/^(colaborador|producci[oó]n|steward|panader[ií]a|pizzer[ií]a|recepci[oó]n|botones|valet parking|jefe de recepci[oó]n|capit[aá]n|trainer|hostess|runner|room service|meseros|maxibar|houseman|extras|administrativ[oa]s?|empleados)$/i);
+    if(sec){area=ln;continue}
+    let m=ln.match(/^([A-Za-zÁÉÍÓÚÑáéíóúñ .'-]{3,}?)\s+(\d{1,3}(?::\d{2})?(?:PIS|PRA|Pr|Psm|PRO|host|gym)?|C\/\d+|INC|D|x|L)\b/i);
+    if(!m)continue;let nombre=m[1].trim(),cod=m[2];
+    let hora=null;let cm=cod.match(/^(\d{1,3})/);
+    if(/:/.test(cod)){let[a,b]=cod.split(':');hora=+a*60+ +b}
+    else if(cm&&TURNOS[+cm[1]])hora=TURNOS[+cm[1]][0];
+    let ex=dia().find(p=>p.nombre.toLowerCase()===nombre.toLowerCase());
+    if(ex){ex.hora=hora;if(area)ex.area=area;ex.admin=admin;act++}
+    else{dia().push({nombre,area,hora,ingreso:null,salida:null,admin});nuevos++}
+   }
+   $('estado').textContent='Foto leída: '+act+' actualizados, '+nuevos+' anexados. Revisa los de código no entendido al final.';
+  }catch(e){$('estado').textContent='No pude leer esa foto aquí. Agrégalos con + Nuevo o extra.'}
+ }
+ render();
+}
+$('fotoBtn').onclick=()=>$('foto').click();$('fotoABtn').onclick=()=>$('fotoA').click();
+$('foto').onchange=e=>leerFotos(e.target.files,false);
+$('fotoA').onchange=e=>leerFotos(e.target.files,true);
+// PDFs: se abre el formato y se imprime/guardar como PDF
+function fechaLarga(iso){return new Date(iso+'T12:00').toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}).toUpperCase()}
+function abrirPDF(titulo,cons,cuerpo){
+ let ahora=new Date(),f=$('fecha').value;
+ let html='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+esc(cons+'-'+f.split('-').reverse().join('-')+' '+titulo)+'</title>'+
+ '<style>body{font-family:Arial;margin:36px;color:#000}table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:7px;text-align:left}.c{text-align:center;font-weight:700}</style></head><body>'+
+ '<table><tr><td>TITULO DEL INFORME:</td><td>'+esc(cons)+'-'+f.split('-').reverse().join('-')+' '+titulo+'</td></tr>'+
+ '<tr><td>HORA:</td><td>'+ahora.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false})+'</td></tr>'+
+ '<tr><td>FECHA NOVEDAD:</td><td>'+fechaLarga(f)+'</td></tr>'+
+ '<tr><td>FECHA INFORME</td><td>'+fechaLarga(hoyISO())+'</td></tr>'+
+ '<tr><td colspan="2" class="c">Descripción de la novedad</td></tr></table>'+cuerpo+
+ '<script>onload=()=>print()<\/script></body></html>';
+ let w=window.open('','_blank');w.document.write(html);w.document.close();
+}
+$('pdfT').onclick=()=>{if(!DB.consT){alert('Coloca el consecutivo de trabajadores.');return}
+ let tarde=dia().filter(p=>!p.admin&&p.hora!=null&&p.ingreso&&(new Date(p.ingreso).getHours()*60+new Date(p.ingreso).getMinutes())>p.hora);
+ let f=$('fecha').value.split('-').reverse().join('-');
+ let cuerpo='<p>Cordial saludo.<br>A continuación, se relaciona los colaboradores que, en la fecha '+f+', no se presentó a laborar conforme a el horario establecido en su respectiva programación.</p>'+
+ (tarde.length?tarde.map(p=>'<p>• <b>'+esc(p.nombre.toUpperCase())+'</b> del área de '+esc(p.area||'')+' tenía ingreso a las '+fmtMin(p.hora)+' horas y pasa por proveedores a las '+new Date(p.ingreso).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false})+' horas</p>').join(''):'<p>Sin novedades: nadie llegó tarde.</p>')+
+ '<p>Para su conocimiento y fines pertinentes.<br>Saludos.</p>';
+ abrirPDF('CONTROL INGRESO DE EMPLEADOS',DB.consT,cuerpo);
+ DB.consT=String(+DB.consT+1);$('consT').value=DB.consT;render()};
+$('pdfA').onclick=()=>{if(!DB.consA){alert('Coloca el consecutivo de administrativos.');return}
+ let rows=dia().filter(p=>p.admin);
+ let cuerpo='<p>Buenas noches<br>Se comparte horas de ingreso y salida del personal administrativo correspondiente al día '+$('fecha').value.split('-').reverse().join('/')+'.</p>'+
+ '<p>Para su conocimiento y fines pertinentes.</p><table><tr><th>Nombre</th><th>Area</th><th>Ingreso</th><th>Salida</th></tr>'+
+ rows.map(p=>'<tr><td>'+esc(p.nombre)+'</td><td>'+esc(p.area||'')+'</td><td>'+(p.ingreso?fmtDT(p.ingreso):'')+'</td><td>'+(p.salida?fmtDT(p.salida):'')+'</td></tr>').join('')+'</table>';
+ abrirPDF('CONTROL HORARIOS PERSONAL ADMINISTRATIVO',DB.consA,cuerpo);
+ DB.consA=String(+DB.consA+1);$('consA').value=DB.consA;render()};
+render();
+</script></body></html>
