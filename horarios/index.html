@@ -25,7 +25,8 @@ dialog label{display:block;margin:10px 0 4px}dialog input,dialog select{width:10
 <div class="row"><label>Fecha <input type="date" id="fecha"></label>
 <button id="hoy">Hoy</button><button id="reset">Resetear</button>
 <button class="pri" id="fotoBtn">+ Agregar foto</button><input type="file" id="foto" accept="image/*" multiple hidden>
-<button id="manualBtn">+ Nuevo o extra</button></div>
+<button id="manualBtn">+ Nuevo o extra</button>
+<button id="exportBtn">Exportar respaldo</button><button id="importBtn">Importar respaldo</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
 <p class="small" id="estado">Los datos se guardan en este navegador. La foto se lee aquí mismo; revisa los nombres que no se entiendan.</p></header>
 <main>
 <section class="panel"><h2 style="margin-top:0">Informes en PDF</h2>
@@ -156,5 +157,18 @@ $('pdfA').onclick=()=>{if(!DB.consA){alert('Coloca el consecutivo de administrat
  rows.map(p=>'<tr><td>'+esc(p.nombre)+'</td><td>'+esc(p.area||'')+'</td><td>'+(p.ingreso?fmtDT(p.ingreso):'')+'</td><td>'+(p.salida?fmtDT(p.salida):'')+'</td></tr>').join('')+'</table>';
  abrirPDF('CONTROL HORARIOS PERSONAL ADMINISTRATIVO',DB.consA,cuerpo);
  DB.consA=String(+DB.consA+1);$('consA').value=DB.consA;render()};
+// Respaldo: exportar/importar todos los datos guardados en este navegador
+$('exportBtn').onclick=()=>{save();let blob=new Blob([JSON.stringify({app:'horariosBrown',version:1,exportado:new Date().toISOString(),datos:DB},null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-horarios-'+hoyISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ $('estado').textContent='Respaldo exportado. Guárdalo en Drive o envíatelo por WhatsApp para no perderlo.'};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+ try{let j=JSON.parse(await f.text());let d=j&&j.datos?j.datos:j;
+  if(!d||typeof d!=='object'||!d.dias||typeof d.dias!=='object')throw new Error('formato');
+  if(!confirm('¿Importar este respaldo? Reemplaza los datos guardados en este navegador.'))return;
+  DB={dias:d.dias,consT:d.consT||'',consA:d.consA||''};
+  $('consT').value=DB.consT;$('consA').value=DB.consA;render();
+  $('estado').textContent='Respaldo importado. Revisa el día y los consecutivos.';
+ }catch(err){alert('Ese archivo no es un respaldo válido de Control de Horarios.')}};
 render();
 </script></body></html>
